@@ -165,10 +165,31 @@ async def count_day_selection_vote_task(bot):
 
 # ============================================================
 
+# Tracks whether the scheduled jobs have already been started.
+#
+# discord.py dispatches on_ready on every gateway connection,
+# including reconnects after a dropped connection. Without this
+# guard, every reconnect would spawn a fresh set of scheduler
+# tasks, and each task would post its own vote every Friday,
+# causing the number of votes to grow over time.
+_jobs_started = False
+
+
 def start_scheduled_jobs(bot):
     """
     Starts all recurring scheduled jobs.
+
+    This function is idempotent: no matter how many times it is
+    called (e.g. on_ready firing on every reconnect), the jobs
+    are only started once per process.
     """
+
+    global _jobs_started
+
+    if _jobs_started:
+        return
+
+    _jobs_started = True
 
     bot.loop.create_task(
         send_day_selection_vote(bot)
