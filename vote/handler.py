@@ -37,11 +37,13 @@ async def handle_reaction(emoji, message: discord.Message, bot: discord.Client):
 
 async def parse_start(remainder: str, ctx: commands.Context):
     """ Parses the vote start command"""
-    options = remainder.split(',')
+    options = [option.strip() for option in remainder.split(',')]
+    options = [option for option in options if option != ""]
     if len(options) <= 1:
         await ctx.send(f"Usage:\n\t$vote {START} <opt1>,<opt2>,...<optN>"
                        + "There must be at least 2 options to start a vote")
-    
+        return
+
     vote = Vote(
         bot=ctx.bot,
         channel_id=ctx.channel.id,
